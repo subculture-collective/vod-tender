@@ -44,15 +44,27 @@ docker exec vod-api ps aux | grep yt-dlp
 1. **Immediate Mitigation**:
 
    ```bash
-   # Check if multiple downloads running
-   # Current design should allow only 1 concurrent download
-   
-   # If circuit breaker is closed but queue is large
-   # Temporarily pause processing
-   docker exec vod-api kill -STOP $(pidof vod-tender)
-   
-   # Scale horizontally (if multi-instance capable)
-   kubectl scale deployment/vod-api --replicas=2 -n vod-tender
+   # Only one download should run at a time
+   docker exec vod-api ps aux | grep -E 'yt-dlp|ffmpeg'
+
+   # Cap the API's CPU without restarting it; health checks keep passing
+   docker update --cpus 1 vod-api
+
+   # Kubernetes: lower api.resources.limits.cpu in your values file and upgrade the release
+
+   # When the incident is over, lift the cap
+   docker update --cpus "$(nproc)" vod-api
+   ```
+
+   To slow processing for longer, raise `VOD_PROCESS_INTERVAL` (default `1m`) in `backend/.env` and recreate the API with `docker compose up -d --wait api`. Keep the API at one replica: the processing job runs as a single instance (see `api.replicas` in `charts/vod-tender/values.yaml`).
+
+   Do not freeze the API to pause processing (`kill -STOP`, `docker pause` or `docker kill --signal=STOP`). A frozen API cannot answer `/app/healthcheck`, so Docker marks `vod-api` unhealthy after five failed checks, about 75 seconds. A deploy with `docker compose up --wait` then fails: when the configuration has not changed, Compose keeps the frozen container instead of replacing it. An older version of this runbook suggested `docker exec vod-api kill -STOP $(pidof vod-tender)`. That command did nothing, because the process is `vod-tender-backend` and runs as PID 1, which ignores SIGSTOP sent from inside its own container.
+
+   If the API was frozen anyway, resume it and wait until it is healthy before any deploy:
+
+   ```bash
+   docker unpause vod-api 2>/dev/null || docker kill --signal=CONT vod-api
+   timeout 300 sh -c 'until [ "$(docker inspect -f "{{.State.Health.Status}}" vod-api)" = healthy ]; do sleep 5; done'
    ```
 
 2. **Root Cause Investigation**:
@@ -1377,7 +1389,12 @@ aws s3 cp s3://vod-tender-backups/database/vod_20240815_020000.sql.gz /tmp/
 
 **Zero-Downtime Update**:
 
+Before any update, check that the API is running and healthy. If it was paused or frozen, resume it and wait for health first, as described under [High CPU Usage](#high-cpu-usage); otherwise `docker compose up --wait` fails.
+
 ```bash
+# 0. Docker Compose: expect "running healthy"
+docker inspect -f '{{.State.Status}} {{.State.Health.Status}}' vod-api
+
 # 1. Backup current state
 /opt/vod-tender/bin/backup-db.sh
 

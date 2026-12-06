@@ -93,9 +93,13 @@ describe('ChatReplay', () => {
       OPEN: 1,
       CLOSED: 2,
     }
+    // ChatReplay calls `new EventSource(...)`; since Vitest 4 an arrow-function mock cannot be
+    // constructed, so the mock uses a function expression.
     vi.stubGlobal(
       'EventSource',
-      vi.fn(() => mockEventSource)
+      vi.fn(function () {
+        return mockEventSource
+      })
     )
 
     // Click to switch to live mode

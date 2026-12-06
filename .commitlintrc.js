@@ -9,6 +9,8 @@ module.exports = {
       commit.startsWith("Update ") || commit.startsWith("Apply suggestion"),
     // Ignore initial commits
     (commit) => commit === "Initial plan" || commit === "Initial commit",
+    // Dependabot writes release-note links longer than body-max-line-length
+    (commit) => /^Signed-off-by: dependabot\[bot\]/m.test(commit),
   ],
   rules: {
     "type-enum": [

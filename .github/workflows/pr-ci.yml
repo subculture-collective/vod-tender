@@ -194,6 +194,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     needs: [backend, frontend]
+    # The images are not pushed. Provenance metadata, the build summary and the
+    # uploaded build record all carry the push event payload, including committer
+    # e-mail addresses, so the log and the run's artifacts leave them out.
+    env:
+      BUILDX_METADATA_PROVENANCE: disabled
+      DOCKER_BUILD_SUMMARY: false
+      DOCKER_BUILD_RECORD_UPLOAD: false
     steps:
       - uses: actions/checkout@v5
       - uses: docker/setup-qemu-action@v3
@@ -204,6 +211,7 @@ jobs:
           context: ./backend
           platforms: linux/amd64,linux/arm64
           push: false
+          provenance: false
           tags: vod-tender-backend:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -213,6 +221,7 @@ jobs:
           context: ./frontend
           platforms: linux/amd64,linux/arm64
           push: false
+          provenance: false
           tags: vod-tender-frontend:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -287,15 +296,17 @@ jobs:
           node-version: '22'
       - name: Install commitlint
         run: npm install --save-dev @commitlint/cli@19 @commitlint/config-conventional@19
+      # Without --verbose, commitlint prints a commit message only when it fails, so the
+      # trailers' e-mail addresses stay out of passing runs' logs.
       - name: Validate pull request commits
         if: github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: npx commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
+        run: npx commitlint --from "$BASE_SHA" --to "$HEAD_SHA"
       - name: Validate the current commit (main or manual run)
         if: github.event_name != 'pull_request'
-        run: npx commitlint --from HEAD~1 --to HEAD --verbose
+        run: npx commitlint --from HEAD~1 --to HEAD
 
   ci-gate:
     name: CI gate

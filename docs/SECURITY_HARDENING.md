@@ -763,7 +763,7 @@ trivy image --severity HIGH,CRITICAL --exit-code 1 vod-tender:latest
 clairctl analyze vod-tender:latest
 ```
 
-**Integrate in CI/CD** (see `.github/workflows/ci.yml`):
+**Integrate in CI/CD** (for example in `.github/workflows/pr-ci.yml`):
 
 ```yaml
 - name: Scan container image

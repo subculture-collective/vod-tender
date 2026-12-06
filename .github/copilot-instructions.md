@@ -56,7 +56,7 @@ docker compose exec postgres psql -U vod -d vod  # interactive SQL
 ### Testing
 
 - **Unit tests**: Run inside containers with Postgres; use `docker compose exec api go test ./...` OR set `TEST_PG_DSN` and test locally
-- **CI**: `.github/workflows/ci.yml` runs 3 jobs: `gitleaks` (secrets), `govulncheck` (Go vulns), `build-test-lint` (builds, tests, race detector on PRs, golangci-lint, Docker builds, Trivy scans)
+- **CI**: `.github/workflows/pr-ci.yml` runs on pull requests and on `main`: gitleaks, govulncheck, backend build/test/lint, frontend checks and end-to-end tests, Docker image builds, migration and integration tests, and commitlint. Its `CI gate` job is the required check
 - **Test structure**: `processing_test.go` uses interface mocks (`Downloader`, `Uploader`); assign to `vod.downloader`/`vod.uploader` globals for deterministic tests
 - **Local test Postgres**: If testing outside containers, set `TEST_PG_DSN=postgres://vod:vod@localhost:5432/vod_test?sslmode=disable`
 
@@ -139,7 +139,7 @@ make lint-fix     # auto-fix linter issues
 - `backend/vod/processing.go`: Core VOD download/upload pipeline + circuit breaker
 - `backend/chat/auto.go`: Live polling + placeholder reconciliation logic
 - `backend/db/db.go`: Schema migration SQL (single source of truth for table definitions)
-- `.github/workflows/ci.yml`: Full CI pipeline (secrets scan, vuln check, lint, tests, Docker builds, Trivy scans)
+- `.github/workflows/pr-ci.yml`: Full CI pipeline (secrets scan, vuln check, lint, tests, Docker builds)
 
 ## Common Pitfalls
 

@@ -89,10 +89,7 @@ if [[ $REPLY =~ ^[Yy]$ ]]; then
     echo "✅ Release $VERSION created!"
     echo ""
     echo "Next steps:"
-    echo "1. Monitor the release workflow:"
-    echo "   https://github.com/$(git remote get-url origin | sed 's|.*github.com[:/]\(.*\)\.git|\1|')/actions/workflows/release.yml"
-    echo ""
-    echo "2. Once complete, verify the release:"
+    echo "1. No workflow publishes releases. Create the GitHub release from the tag and verify it:"
     echo "   https://github.com/$(git remote get-url origin | sed 's|.*github.com[:/]\(.*\)\.git|\1|')/releases"
 else
     echo "Tag created locally but not pushed."

@@ -728,15 +728,10 @@ For manual releases or hotfixes, use the `scripts/create-release.sh` helper:
    git push origin v1.2.0
    ```
 
-3. **GitHub Actions workflow** (`.github/workflows/release.yml`) will:
-   - Build multi-platform binaries (linux/darwin, amd64/arm64)
-   - Build and push Docker images
-   - Generate checksums and SBOMs
-   - Create GitHub Release with assets
-   - Sign images with cosign
+3. **Create the GitHub release** from the tag. No workflow builds or publishes
+   release assets or images; the release workflow was disabled and has been removed.
 
 4. **Verify release**:
-   - Check [Actions workflow](https://github.com/subculture-collective/vod-tender/actions/workflows/release.yml)
    - Review [GitHub Releases](https://github.com/subculture-collective/vod-tender/releases)
 
 5. **Announce**:

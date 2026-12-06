@@ -85,7 +85,7 @@ Both systems provide equivalent schema coverage:
 
 To prevent schema drift between the two systems:
 
-1. **CI Tests** — `database-migration-tests` job in `.github/workflows/ci.yml` verifies:
+1. **CI Tests** — `database-migration-tests` job in `.github/workflows/pr-ci.yml` verifies:
    - Migrations apply cleanly to empty database
    - Migrations are idempotent (safe to run multiple times)
    - Forward and backward migration works
@@ -264,7 +264,7 @@ make migrate-up
 CI automatically runs migration tests on every PR:
 
 ```yaml
-# .github/workflows/ci.yml
+# .github/workflows/pr-ci.yml
 database-migration-tests:
   - Runs all migration tests in backend/db
   - Verifies clean apply, idempotency, up/down, data preservation
@@ -495,7 +495,7 @@ All core schema is now covered by versioned migrations. Future additions will be
 - **Database Schema**: `backend/db/db.go` — Legacy embedded SQL (read-only reference)
 - **Migration Code**: `backend/db/migrate.go` — golang-migrate integration
 - **Migration Tests**: `backend/db/migrate_test.go` — Test suite
-- **CI Pipeline**: `.github/workflows/ci.yml` — Automated migration testing
+- **CI Pipeline**: `.github/workflows/pr-ci.yml` — Automated migration testing
 - **Operations**: `docs/OPERATIONS.md` — Deployment and maintenance runbooks
 - **Architecture**: `docs/ARCHITECTURE.md` — System design overview
 
